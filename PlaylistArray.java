@@ -81,7 +81,12 @@ class PlaylistArray {
         }
 
         for (int i = 0; i < jumlahLagu; i++) {
-            System.out.println(i + 1 + ". " + playlist[i].getArtis() + " - " + playlist[i].getJudul());
+            int totalDetik = (int) Math.round(playlist[i].getDurasi() * 60);
+            int menit = totalDetik / 60;
+            int detik = totalDetik % 60;
+            String outDurasi = String.format("%d:%02d", menit, detik);
+
+            System.out.println(i + 1 + ". " + playlist[i].getArtis() + " - " + playlist[i].getJudul() + "(" + outDurasi + ")");
         }
     }
 
@@ -183,8 +188,26 @@ class PlaylistArray {
             System.out.println("Judul \"" + targetJudul + "\" tidak ditemukan.");
         }
     }
+    // Method untuk mengurutkan lagu dari durasi terpendek ke terpanjang menggunakan selection sort
+    public void urutkanLaguBerdasarkanDurasi() {
+        System.out.println("Sebelum Diurutkan");
+        tampilkanSemuaLagu();// Menampilkan daftar lagu sebelum diurutkan
 
-    public void urutkanLaguBerdasarkanDurasi() {}
+        for(int i=0; i<jumlahLagu-1; i++){// Perulangan untuk setiap posisi, kecuali posisi terakhir
+            int terpendek = i;
+            
+            for(int j=i+1; j<jumlahLagu;j++){// Bandingkan dengan lagu-lagu setelahnya
+                if(playlist[j].getDurasi()<playlist[terpendek].getDurasi()){
+                    terpendek = j;// Jika ada lagu yang lebih pendek simpan indeks lagu terpendek yang baru
+                }
+            }
+            Lagu temp = playlist[i];// Simpan sementara lagu di posisi i
+            playlist[i] = playlist[terpendek];// Pindahkan lagu terpendek ke posisi i
+            playlist[terpendek] = temp;//Pindahkan lagu awal ke posisi lagu terpendek tadi
+        }
+        System.out.println("Setelah Diurutkan");
+        tampilkanSemuaLagu();// Menampilkan daftar lagu setelah diurutkan
+    }
 
     public Lagu[] getPlaylist() {
         return playlist;
@@ -199,15 +222,17 @@ class PlaylistArray {
         PlaylistArray playlistArray = new PlaylistArray(sc);
 
         int opsi = 0;
-        while (opsi != 5) {
+        while (opsi != 6) {
             System.out.println("=== Menu Playlist Musik ===");
             System.out.println("1. Tampilkan semua lagu");
             System.out.println("2. Tambah lagu baru");
             System.out.println("3. Hapus lagu berdasarkan judul");
             System.out.println("4. Cari lagu berdasarkan judul");
-            System.out.println("5. Keluar");
+            System.out.println("5. Urutkan Berdasarkan Durasi");
+            System.out.println("6. Keluar");
 
-            System.out.print("Masukkan opsi (1-5): ");
+
+            System.out.print("Masukkan opsi (1-6): ");
             opsi = Integer.parseInt(sc.nextLine().trim());
 
             switch (opsi) {
@@ -228,7 +253,11 @@ class PlaylistArray {
                     System.out.println();
                     break;
                 case 5:
-                    opsi = 5;
+                    playlistArray.urutkanLaguBerdasarkanDurasi();
+                    System.out.println();
+                    break;
+                case 6:
+                    opsi = 6;
                     break;
                 default:
                     System.out.println("Mohon pilih opsi antara 1-5!");
